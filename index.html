@@ -20,8 +20,29 @@ main{padding:20px;min-width:0}.heading{display:flex;align-items:flex-end;justify
 .tabs{display:none}.section{display:none}.section.active{display:block}.log{max-height:190px;overflow:auto;font-size:9px;line-height:1.9;color:#9aa4a2}.log div{border-bottom:1px solid #202628;padding:4px 0}.log time{color:#bd5558;margin-right:8px}.notice{font-size:9px;color:#899294;line-height:1.8;margin-top:10px}
 footer{text-align:center;color:#586164;font-size:8px;letter-spacing:1px;padding:15px}
 @media(max-width:760px){.layout{display:block}aside{display:none}main{padding:14px 12px 80px}.metrics{grid-template-columns:repeat(2,1fr)}.gridmain{grid-template-columns:1fr}.mapwrap{height:250px}.heading h1{font-size:27px}.tabs{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:700;background:#0b0e10f5;border-top:1px solid #3a2527;justify-content:space-around;padding:7px 3px calc(7px + env(safe-area-inset-bottom))}.tabs button{background:none;border:0;color:#9ba2a1;font-size:8px;padding:5px}.tabs button.active{color:#e35b60}.tabs i{display:block;font-style:normal;font-size:17px;margin-bottom:3px}.status{font-size:8px}.clock{font-size:8px}.clock strong{font-size:12px}}
+
+/* RAMN-CHECKER first-run intro */
+#ramnIntro{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 35%,#321719 0,transparent 42%),#07090b;display:grid;place-items:center;transition:opacity .55s ease,visibility .55s ease}
+#ramnIntro.done{opacity:0;visibility:hidden;pointer-events:none}
+#ramnIntro .introbox{width:min(86vw,390px);text-align:center}
+#ramnIntro .introMark{font:800 38px var(--head);letter-spacing:5px;color:#eee}
+#ramnIntro .introMark b{color:var(--red)}
+#ramnIntro .introSub{font-size:9px;letter-spacing:3px;color:#9da4a4;margin-top:8px}
+#ramnIntro .introLine{height:2px;background:#282d30;margin:28px 0 10px;overflow:hidden}
+#ramnIntro .introLine i{display:block;height:100%;width:0;background:var(--red);box-shadow:0 0 12px var(--red);transition:width .2s ease}
+#ramnIntro .introStatus{font-size:9px;letter-spacing:1.5px;color:#aab1b0;display:flex;justify-content:space-between}
+#ramnIntro .introFoot{font-size:8px;letter-spacing:1.4px;color:#687174;margin-top:25px}
 </style></head>
 <body>
+<div id="ramnIntro" aria-label="RAMN-CHECKER startup">
+ <div class="introbox">
+  <div class="introMark">RAMN<b>-CHECKER</b></div>
+  <div class="introSub">INITIALIZING FIELD CONSOLE</div>
+  <div class="introLine"><i id="ramnIntroBar"></i></div>
+  <div class="introStatus"><span id="ramnIntroText">CHECKING LOCAL MODULES</span><span id="ramnIntroPct">0%</span></div>
+  <div class="introFoot">RAMN SYSTEMS // FIRST-RUN INITIALIZATION</div>
+ </div>
+</div>
 <header class="top"><div class="brand"><div class="sigil"><span>R</span></div><div><div class="brandname">RAMN'S <b>EYE</b></div><div class="sub">OPEN-SOURCE INTELLIGENCE // FIELD CONSOLE</div></div></div><div class="status"><span class="dot"></span> SYSTEM ONLINE <span style="color:#697174">/</span> PUBLIC DATA</div></header>
 <div class="layout"><aside><div class="navlabel">COMMAND</div><button class="nav active" data-page="overview"><span class="ico">◈</span> OVERVIEW</button><button class="nav" data-page="ip"><span class="ico">⌖</span> IP INTELLIGENCE</button><button class="nav" data-page="domain"><span class="ico">◎</span> DOMAIN / DNS</button><button class="nav" data-page="network"><span class="ico">⌁</span> NETWORK TOOLS</button><button class="nav" data-page="logs"><span class="ico">≡</span> ACTIVITY LOG</button><div class="asidefoot">CLASSIFICATION: UNCLASSIFIED<br>DATA SOURCE: PUBLIC INTERNET<br>BUILD: 1.0.0 // MOBILE</div></aside>
 <main>
@@ -41,6 +62,15 @@ footer{text-align:center;color:#586164;font-size:8px;letter-spacing:1px;padding:
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const $=id=>document.getElementById(id);let events=[],lookups=0,map,marker;
+(function firstRunIntro(){
+ const key='ramnCheckerIntroDoneV1',screen=$('ramnIntro');if(!screen)return;
+ try{if(localStorage.getItem(key)==='1'){screen.remove();return}}catch(e){}
+ const bar=$('ramnIntroBar'),pct=$('ramnIntroPct'),label=$('ramnIntroText');
+ const steps=[['CHECKING LOCAL MODULES',25],['LOADING MAP INTERFACE',55],['PREPARING PUBLIC DATA TOOLS',85],['CONSOLE READY',100]];let i=0;
+ function advance(){if(i>=steps.length){try{localStorage.setItem(key,'1')}catch(e){}screen.classList.add('done');setTimeout(()=>screen.remove(),650);return}
+ label.textContent=steps[i][0];bar.style.width=steps[i][1]+'%';pct.textContent=steps[i][1]+'%';i++;setTimeout(advance,420)}
+ setTimeout(advance,180);
+})();
 function log(msg){let d=new Date(),t=d.toLocaleTimeString();events.unshift({t,msg});events=events.slice(0,60);$('count').textContent=String(lookups).padStart(2,'0');const html=events.slice(0,7).map(x=>'<div><time>'+x.t+'</time>'+esc(x.msg)+'</div>').join('');$('recent').innerHTML=html;$('allLogs').innerHTML=html||'<div class="empty">No events yet.</div>'}
 function esc(s){return String(s??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function row(k,v){return '<div class="kv"><span>'+esc(k)+'</span><span>'+esc(v??'—')+'</span></div>'}
